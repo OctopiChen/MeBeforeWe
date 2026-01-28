@@ -1,0 +1,80 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  username  String   @unique
+  password  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  partners     Partner[]
+  interactions Interaction[]
+}
+
+model Partner {
+  id             Int       @id @default(autoincrement())
+  userId         Int
+  nickname       String
+  meetingChannel String
+  occupation     String?
+  birthday       DateTime?
+  commonTopics   String?
+  isActive       Boolean   @default(true)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  interactions Interaction[]
+  
+  @@index([userId])
+}
+
+model Interaction {
+  id              Int      @id @default(autoincrement())
+  userId          Int
+  partnerId       Int
+  interactionDate DateTime
+  type            String
+  stage           String?
+  situation       String?
+  personalFeeling String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  
+  user           User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  partner        Partner          @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+  surveyResponse SurveyResponse?
+  
+  @@index([userId])
+  @@index([partnerId])
+}
+
+model SurveyResponse {
+  id               Int      @id @default(autoincrement())
+  interactionId    Int      @unique
+  blockX_score     Int
+  blockA_score     Int
+  blockB_score     Int
+  blockC_score     Int
+  blockX_details   String
+  blockA_details   String
+  blockB_details   String
+  blockC_details   String
+  summary          String?
+  recommendation   String
+  createdAt        DateTime @default(now())
+  
+  interaction Interaction @relation(fields: [interactionId], references: [id], onDelete: Cascade)
+  
+  @@index([interactionId])
+}
